@@ -14,9 +14,10 @@ import { subscribeToNotifications } from '../lib/firebaseClient';
 
 interface HeaderProps {
   onOpenUpgradeModal?: (reason?: string) => void;
+  onLogout?: () => void;
 }
 
-export function Header({ onOpenUpgradeModal }: HeaderProps) {
+export function Header({ onOpenUpgradeModal, onLogout }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<string | null>(null);
@@ -403,7 +404,9 @@ export function Header({ onOpenUpgradeModal }: HeaderProps) {
                 <button
                   onClick={() => {
                     playClickSound();
+                    localStorage.removeItem('gpatrol_logged_in_user');
                     setActiveModal(null);
+                    if (onLogout) onLogout();
                   }}
                   className="flex-1 py-2.5 bg-red-600 text-white font-medium rounded-xl text-sm hover:bg-red-700 shadow-xs"
                 >

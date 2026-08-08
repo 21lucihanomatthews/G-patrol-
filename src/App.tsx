@@ -164,7 +164,15 @@ export default function App() {
       )}
 
       <div className="relative z-10 flex flex-col min-h-screen">
-        {activeTab !== 'capture' && <Header onOpenUpgradeModal={handleOpenUpgradeModal} />}
+        {activeTab !== 'capture' && (
+          <Header 
+            onOpenUpgradeModal={handleOpenUpgradeModal} 
+            onLogout={() => {
+              setIsLoggedIn(false);
+              setActiveTab('shifts'); // Reset to default tab for next login
+            }}
+          />
+        )}
 
         <main className={`flex-1 ${activeTab === 'capture' ? 'w-full h-full p-0 m-0' : 'max-w-xl w-full mx-auto px-4 py-4'}`}>
           {activeTab !== 'capture' && (
