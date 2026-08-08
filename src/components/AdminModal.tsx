@@ -49,6 +49,7 @@ export interface ProofDocument {
   rejectionReason?: string;
   proofImageUrl: string;
   documentType: string;
+  userEmail?: string;
 }
 
 const DEFAULT_PROOF_DOCUMENTS: ProofDocument[] = [];
@@ -76,19 +77,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [appNameInput, setAppNameInput] = useState<string>(() => getAppSettings().appName || 'Patrol & Shift Operations');
   const [promoTitle, setPromoTitle] = useState('');
   const [promoMessage, setPromoMessage] = useState('');
-
-  const [liveShiftsTotal, setLiveShiftsTotal] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem('patrol_shift_records');
-      if (saved) {
-        const shifts = JSON.parse(saved);
-        if (Array.isArray(shifts)) {
-          return shifts.reduce((acc, s) => acc + (Number(s.salary) || 0), 0);
-        }
-      }
-    } catch (e) {}
-    return 0;
-  });
 
   const [registeredUsersList, setRegisteredUsersList] = useState<any[]>(() => {
     try {
@@ -161,16 +149,17 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
   const handleResetProfitData = async () => {
     playClickSound();
-    if (confirm('Are you sure you want to reset all shift revenue and proof documents? This cannot be undone.')) {
+    if (confirm('Are you sure you want to reset all data? This will set everything to 0.')) {
       localStorage.removeItem('patrol_shift_records');
       localStorage.removeItem('patrol_proof_documents');
+      localStorage.removeItem('gpatrol_registered_users');
       setProofDocs([]);
-      setLiveShiftsTotal(0);
+      setRegisteredUsersList([]);
       await clearShiftsFromFirestore();
       await clearProofsFromFirestore();
       window.dispatchEvent(new Event('shifts_updated'));
       window.dispatchEvent(new Event('proof_documents_updated'));
-      setAdminToast('All profit and shift data reset successfully.');
+      setAdminToast('All profit and user data reset successfully.');
       setTimeout(() => setAdminToast(null), 2500);
     }
   };
@@ -182,6 +171,18 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
       setRegisteredUsersList([]);
       await clearUsersFromFirestore();
       setAdminToast('All active users reset successfully.');
+      setTimeout(() => setAdminToast(null), 2500);
+    }
+  };
+
+  const handleClearAllProofs = async () => {
+    playClickSound();
+    if (confirm('Are you sure you want to delete all proof documents? This cannot be undone.')) {
+      localStorage.removeItem('patrol_proof_documents');
+      setProofDocs([]);
+      await clearProofsFromFirestore();
+      window.dispatchEvent(new Event('proof_documents_updated'));
+      setAdminToast('All proof documents cleared successfully.');
       setTimeout(() => setAdminToast(null), 2500);
     }
   };
@@ -210,27 +211,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
   useEffect(() => {
     if (isOpen) {
-      // Reload shifts total
-      let localSum = 0;
-      try {
-        const savedShifts = localStorage.getItem('patrol_shift_records');
-        if (savedShifts) {
-          const shifts = JSON.parse(savedShifts);
-          if (Array.isArray(shifts)) {
-            localSum = shifts.reduce((acc, s) => acc + (Number(s.salary) || 0), 0);
-            setLiveShiftsTotal(localSum);
-          }
-        }
-      } catch (e) {}
-      
-      // Fetch shifts from Firestore
-      fetchShiftsFromFirestore().then(remoteShifts => {
-        if (remoteShifts && remoteShifts.length > 0) {
-          const remoteSum = remoteShifts.reduce((acc, s) => acc + (Number(s.salary) || 0), 0);
-          setLiveShiftsTotal(Math.max(localSum, remoteSum));
-        }
-      });
-
       // Reload registered users from localStorage & Firestore
       try {
         const savedUsers = localStorage.getItem('gpatrol_registered_users');
@@ -280,25 +260,28 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
   if (!isOpen) return null;
 
-  const verifiedPaymentsTotal = proofDocs.filter(d => d.status === 'Approved').reduce((acc, curr) => acc + curr.amount, 0);
-  const totalAppProfit = liveShiftsTotal + verifiedPaymentsTotal;
-  const platformCommission = Math.round(totalAppProfit * 0.12) + (registeredUsersList.length * 150);
-  const netAppProfit = totalAppProfit + platformCommission;
+  const paidSubscriptionsProfit = registeredUsersList.length * 49.99;
 
-  const handleApprove = (id: string) => {
+  const handleApprove = async (id: string) => {
     playSuccessSound();
     let approvedDocName = 'Proof Document';
+    let updatedDoc: ProofDocument | undefined;
     setProofDocs((prev) =>
       prev.map((doc) => {
         if (doc.id === id) {
           approvedDocName = doc.documentTitle;
-          return { ...doc, status: 'Approved' };
+          updatedDoc = { ...doc, status: 'Approved' };
+          return updatedDoc;
         }
         return doc;
       })
     );
     if (selectedFullScreenDoc && selectedFullScreenDoc.id === id) {
       setSelectedFullScreenDoc((prev) => prev ? { ...prev, status: 'Approved' } : null);
+    }
+    
+    if (updatedDoc) {
+      await syncProofToFirestore(updatedDoc);
     }
 
     // Automatically grant Pro user status and notify user in bell menu!
@@ -308,21 +291,23 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
       title: '🎉 Payment Proof Approved!',
       message: `Your proof of payment (${approvedDocName}) for Capitec transfer (Acc: 1334067366) has been approved by Admin! PRO Access is now unlocked with a green mark at the top corner.`,
       type: 'success',
-    });
+    }, updatedDoc?.userEmail);
 
     setAdminToast('Document Approved & Pro Subscription Activated!');
     setTimeout(() => setAdminToast(null), 2500);
   };
 
-  const handleReject = (id: string) => {
+  const handleReject = async (id: string) => {
     playClickSound();
     const reason = rejectReasonInput.trim() || 'Document clarity issue or unverified payment amount';
     let rejectedDocName = 'Proof Document';
+    let updatedDoc: ProofDocument | undefined;
     setProofDocs((prev) =>
       prev.map((doc) => {
         if (doc.id === id) {
           rejectedDocName = doc.documentTitle;
-          return { ...doc, status: 'Rejected', rejectionReason: reason };
+          updatedDoc = { ...doc, status: 'Rejected', rejectionReason: reason };
+          return updatedDoc;
         }
         return doc;
       })
@@ -330,12 +315,16 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
     if (selectedFullScreenDoc && selectedFullScreenDoc.id === id) {
       setSelectedFullScreenDoc((prev) => prev ? { ...prev, status: 'Rejected', rejectionReason: reason } : null);
     }
+    
+    if (updatedDoc) {
+      await syncProofToFirestore(updatedDoc);
+    }
 
     addNotification({
       title: 'Payment Verification Notice',
       message: `Your proof of payment (${rejectedDocName}) was reviewed and rejected by admin. Reason: "${reason}". Please re-upload a valid receipt.`,
       type: 'rejection',
-    });
+    }, updatedDoc?.userEmail);
 
     setShowRejectInputFor(null);
     setRejectReasonInput('');
@@ -456,9 +445,9 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       Admin Financial Dashboard
                     </span>
                     <h4 className="text-2xl font-bold tracking-tight text-white mt-0.5">
-                      R {netAppProfit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      R {paidSubscriptionsProfit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </h4>
-                    <p className="text-xs text-neutral-400 mt-0.5">Total Combined App Revenue & Platform Earnings</p>
+                    <p className="text-xs text-neutral-400 mt-0.5">Total Profit from Paid Subscriptions</p>
                   </div>
                   <div className="p-3 bg-emerald-500/20 text-emerald-400 rounded-2xl border border-emerald-500/30">
                     <TrendingUp className="w-6 h-6" />
@@ -467,41 +456,12 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-neutral-800">
                   <div className="bg-neutral-800/80 p-2.5 rounded-xl border border-neutral-700/60">
-                    <span className="text-[10px] text-neutral-400 block font-medium">Shift Revenue</span>
-                    <span className="text-sm font-bold text-white">R {totalAppProfit.toLocaleString()}</span>
+                    <span className="text-[10px] text-neutral-400 block font-medium">Active Live Users</span>
+                    <span className="text-sm font-bold text-white">{registeredUsersList.length}</span>
                   </div>
                   <div className="bg-neutral-800/80 p-2.5 rounded-xl border border-neutral-700/60">
-                    <span className="text-[10px] text-neutral-400 block font-medium">Platform Service Fees</span>
-                    <span className="text-sm font-bold text-emerald-400">R {platformCommission.toLocaleString()}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Revenue Breakdown */}
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold text-neutral-900 uppercase tracking-wider">
-                  Revenue Performance Metrics
-                </h4>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="bg-neutral-50 p-3.5 rounded-2xl border border-neutral-200/80 flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] text-neutral-500 block font-medium">Verified Payments</span>
-                      <span className="text-base font-bold text-neutral-900">
-                        R {proofDocs.filter(d => d.status === 'Approved').reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}
-                      </span>
-                    </div>
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                  </div>
-
-                  <div className="bg-neutral-50 p-3.5 rounded-2xl border border-neutral-200/80 flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] text-neutral-500 block font-medium">Pending Approvals</span>
-                      <span className="text-base font-bold text-amber-700">
-                        R {proofDocs.filter(d => d.status === 'Pending').reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}
-                      </span>
-                    </div>
-                    <AlertCircle className="w-5 h-5 text-amber-600" />
+                    <span className="text-[10px] text-neutral-400 block font-medium">Subscription Rate</span>
+                    <span className="text-sm font-bold text-emerald-400">R 49.99 / user</span>
                   </div>
                 </div>
               </div>
@@ -626,6 +586,15 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
           {/* TAB 3: PROOF OF PAYMENT DOCUMENTS */}
           {activeTab === 'proofs' && (
             <div className="space-y-3">
+              <div className="pt-1 pb-1">
+                <button
+                  onClick={handleClearAllProofs}
+                  className="w-full py-2 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-xl text-xs border border-red-200 transition-colors"
+                >
+                  Clear All Proof Documents
+                </button>
+              </div>
+
               {/* Filter controls */}
               <div className="flex items-center justify-between gap-2 bg-neutral-100 p-1.5 rounded-xl text-xs">
                 {(['All', 'Pending', 'Approved', 'Rejected'] as const).map((f) => (

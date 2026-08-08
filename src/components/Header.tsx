@@ -10,6 +10,7 @@ import { playClickSound, playBellChimeSound } from '../lib/audio';
 import { isProUser } from '../lib/subscription';
 import { getNotifications, markAllNotificationsAsRead, clearNotifications, AppNotification } from '../lib/notifications';
 import { getAppSettings } from '../lib/settings';
+import { subscribeToNotifications } from '../lib/firebaseClient';
 
 interface HeaderProps {
   onOpenUpgradeModal?: (reason?: string) => void;
@@ -23,8 +24,45 @@ export function Header({ onOpenUpgradeModal }: HeaderProps) {
   const [notifications, setNotifications] = useState<AppNotification[]>(() => getNotifications());
   const [appName, setAppName] = useState<string>(() => getAppSettings().appName || 'Patrol & Shift Operations');
 
+  const currentUser = localStorage.getItem('gpatrol_logged_in_user');
+
   const menuRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let unsubscribe = () => {};
+    if (currentUser) {
+      unsubscribe = subscribeToNotifications(currentUser, (remoteNotifs) => {
+        if (remoteNotifs && remoteNotifs.length > 0) {
+          setNotifications(prev => {
+            const combined = [...prev];
+            let changed = false;
+            remoteNotifs.forEach(rn => {
+              if (!combined.some(p => p.id === rn.id)) {
+                combined.push(rn as AppNotification);
+                changed = true;
+                // Optional: trigger bell chime if unread
+              } else {
+                 // Update status of existing ones
+                 const existingIndex = combined.findIndex(p => p.id === rn.id);
+                 if (existingIndex >= 0 && combined[existingIndex].read !== rn.read) {
+                   combined[existingIndex] = rn as AppNotification;
+                   changed = true;
+                 }
+              }
+            });
+            if (changed) {
+              combined.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+              localStorage.setItem('patrol_notifications', JSON.stringify(combined));
+              return combined;
+            }
+            return prev;
+          });
+        }
+      });
+    }
+    return () => unsubscribe();
+  }, [currentUser]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -90,8 +128,6 @@ export function Header({ onOpenUpgradeModal }: HeaderProps) {
     playClickSound();
     clearNotifications();
   };
-
-  const currentUser = localStorage.getItem('gpatrol_logged_in_user');
 
   const menuItems = [
     { id: 'intelligence', label: 'Rate & Salary Intelligence', icon: BarChart3 },

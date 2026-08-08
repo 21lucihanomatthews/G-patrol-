@@ -90,6 +90,7 @@ export function UpgradeModal({ isOpen, onClose, reasonText }: UpgradeModalProps)
       }
 
       const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+      const currentUserEmail = localStorage.getItem('gpatrol_logged_in_user') || 'unknown';
       const newProof: ProofDocument = {
         id: `proof-${Date.now()}`,
         userName,
@@ -100,6 +101,7 @@ export function UpgradeModal({ isOpen, onClose, reasonText }: UpgradeModalProps)
         status: 'Pending',
         proofImageUrl: proofPreviewUrl || 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=800&q=80',
         documentType: 'Capitec Bank Transfer (R49,99)',
+        userEmail: currentUserEmail,
       };
 
       try {

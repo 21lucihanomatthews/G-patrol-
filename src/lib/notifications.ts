@@ -1,4 +1,5 @@
 import { playBellChimeSound } from './audio';
+import { syncNotificationToFirestore } from './firebaseClient';
 
 export interface AppNotification {
   id: string;
@@ -31,7 +32,8 @@ export function getNotifications(): AppNotification[] {
 }
 
 export function addNotification(
-  notification: Omit<AppNotification, 'id' | 'timestamp' | 'read'>
+  notification: Omit<AppNotification, 'id' | 'timestamp' | 'read'>,
+  userEmail?: string
 ): AppNotification {
   const list = getNotifications();
   const newNotif: AppNotification = {
@@ -45,6 +47,10 @@ export function addNotification(
     localStorage.setItem('patrol_notifications', JSON.stringify(updated));
     window.dispatchEvent(new Event('notifications_updated'));
     playBellChimeSound();
+    
+    if (userEmail) {
+      syncNotificationToFirestore(newNotif, userEmail);
+    }
   } catch (e) {
     console.error('Failed to save notification', e);
   }

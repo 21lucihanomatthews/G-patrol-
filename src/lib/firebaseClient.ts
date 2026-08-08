@@ -86,6 +86,44 @@ export async function fetchProofsFromFirestore(): Promise<any[]> {
   }
 }
 
+export async function syncNotificationToFirestore(notification: any, userEmail: string) {
+  if (!db) return;
+  try {
+    const safeEmail = userEmail.replace(/[^a-zA-Z0-9]/g, '_');
+    const notifRef = doc(db, 'users', safeEmail, 'notifications', String(notification.id));
+    await setDoc(notifRef, notification, { merge: true });
+  } catch (e) {
+    console.error("Failed to sync notification:", e);
+  }
+}
+
+export async function fetchNotificationsFromFirestore(userEmail: string): Promise<any[]> {
+  if (!db) return [];
+  try {
+    const safeEmail = userEmail.replace(/[^a-zA-Z0-9]/g, '_');
+    const snap = await getDocs(collection(db, 'users', safeEmail, 'notifications'));
+    return snap.docs.map(d => d.data());
+  } catch (e) {
+    console.error("Failed to fetch notifications:", e);
+    return [];
+  }
+}
+
+export function subscribeToNotifications(userEmail: string, callback: (notifications: any[]) => void): () => void {
+  if (!db) return () => {};
+  try {
+    const safeEmail = userEmail.replace(/[^a-zA-Z0-9]/g, '_');
+    const unsubscribe = onSnapshot(collection(db, 'users', safeEmail, 'notifications'), (snapshot) => {
+      const notifs = snapshot.docs.map(d => d.data());
+      callback(notifs);
+    });
+    return unsubscribe;
+  } catch (e) {
+    console.error("Failed to subscribe to notifications:", e);
+    return () => {};
+  }
+}
+
 export async function clearUsersFromFirestore() {
   if (!db) return;
   try {
