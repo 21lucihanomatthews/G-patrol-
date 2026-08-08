@@ -90,7 +90,7 @@ export function AuthScreen({ onLoginSuccess, onRegisterSuccess }: AuthScreenProp
           <div className="w-16 h-16 bg-gradient-to-br from-amber-400 to-amber-600 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-amber-500/20 border border-amber-300">
             <Shield className="w-8 h-8 text-neutral-950 stroke-[2.5]" />
           </div>
-          <h2 className="text-2xl font-black text-white tracking-tight">G-Patrol Security Suite</h2>
+          <h2 className="text-2xl font-black text-white tracking-tight">ShiftGuard Security Suite</h2>
           <p className="text-xs text-neutral-400">
             {mode === 'register' ? 'Create your official guard officer account' : 'Sign in to access your patrol shifts'}
           </p>
@@ -145,7 +145,7 @@ export function AuthScreen({ onLoginSuccess, onRegisterSuccess }: AuthScreenProp
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="officer@gpatrol.com"
+                placeholder="officer@shiftguard.com"
                 className="w-full pl-10 pr-3 py-3 bg-neutral-950 border border-neutral-800 rounded-xl text-white font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
@@ -195,7 +195,7 @@ export function AuthScreen({ onLoginSuccess, onRegisterSuccess }: AuthScreenProp
             ) : (
               <>
                 <LogIn className="w-4 h-4" />
-                <span>Login to G-Patrol</span>
+                <span>Login to ShiftGuard</span>
               </>
             )}
           </button>
@@ -213,7 +213,7 @@ export function AuthScreen({ onLoginSuccess, onRegisterSuccess }: AuthScreenProp
             <div className="space-y-2">
               <h3 className="text-lg font-black text-white">Congratulations!</h3>
               <p className="text-xs text-neutral-300 leading-relaxed">
-                Your G-Patrol officer account has been successfully created and verified. You are ready to start managing shifts and patrols.
+                Your ShiftGuard officer account has been successfully created and verified. You are ready to start managing shifts and patrols.
               </p>
             </div>
 
@@ -221,7 +221,7 @@ export function AuthScreen({ onLoginSuccess, onRegisterSuccess }: AuthScreenProp
               onClick={handleCongratulationContinue}
               className="w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black rounded-xl text-xs shadow-lg transition-all flex items-center justify-center gap-2"
             >
-              <span>Continue to G-Patrol</span>
+              <span>Continue to ShiftGuard</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

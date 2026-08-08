@@ -1,5 +1,5 @@
 {
-  "name": "G-Patrol",
+  "name": "ShiftGuard",
   "description": "Professional Security Patrol and Shift Manager with live intelligence, registration, login, and subscription features.",
   "requestFramePermissions": ["camera", "geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

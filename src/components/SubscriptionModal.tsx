@@ -33,7 +33,7 @@ export function SubscriptionModal({ isOpen, onClose, onSubscribed }: Subscriptio
               <Zap className="w-5 h-5 fill-amber-500 text-amber-600" />
             </div>
             <div>
-              <h3 className="text-base font-black text-neutral-900">G-Patrol Pro Subscription</h3>
+              <h3 className="text-base font-black text-neutral-900">ShiftGuard Pro Subscription</h3>
               <p className="text-[11px] text-neutral-500">Unlock full intelligence, payroll & unlimited patrols</p>
             </div>
           </div>
@@ -54,7 +54,7 @@ export function SubscriptionModal({ isOpen, onClose, onSubscribed }: Subscriptio
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold uppercase tracking-widest text-amber-400 flex items-center gap-1">
               <Star className="w-3.5 h-3.5 fill-amber-400" />
-              <span>G-Patrol Pro Access</span>
+              <span>ShiftGuard Pro Access</span>
             </span>
             <span className="text-xs bg-amber-400 text-neutral-950 font-black px-2.5 py-0.5 rounded-full">
               BEST VALUE
@@ -106,7 +106,7 @@ export function SubscriptionModal({ isOpen, onClose, onSubscribed }: Subscriptio
             className="w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black rounded-2xl text-xs shadow-lg transition-transform hover:scale-[1.01] flex items-center justify-center gap-2"
           >
             <Zap className="w-4 h-4 fill-neutral-950" />
-            <span>Unlock G-Patrol Pro Now</span>
+            <span>Unlock ShiftGuard Pro Now</span>
           </button>
 
           <button

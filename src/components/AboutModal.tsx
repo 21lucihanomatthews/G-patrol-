@@ -55,7 +55,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
         <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between bg-neutral-900 text-white shrink-0">
           <div className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-amber-400" />
-            <h3 className="text-base font-bold">About Patrol & Shift Manager</h3>
+            <h3 className="text-base font-bold">About ShiftGuard</h3>
           </div>
           <button
             onClick={onClose}
@@ -73,7 +73,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
               <Shield className="w-8 h-8" />
             </div>
             <h4 className="text-lg font-bold tracking-tight text-white">
-              Patrol & Shift Manager
+              ShiftGuard
             </h4>
             <p className="text-xs text-neutral-300 leading-relaxed max-w-md mx-auto">
               A comprehensive mobile-first security field operations platform engineered for officers, guards, and supervisors to digitize shift logging, patrol alarms, photo proof, document vault storage, and personal officer records.

@@ -9,7 +9,7 @@ interface OnboardingTourProps {
 
 const TOUR_STEPS = [
   {
-    title: 'Welcome to G-Patrol',
+    title: 'Welcome to ShiftGuard',
     description: 'Your professional companion for shift scheduling, guard patrol tracking, evidence capture, and real-time security industry intelligence.',
     icon: Shield,
     color: 'bg-amber-100 text-amber-700 border-amber-300'

@@ -43,7 +43,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         {/* App Name Alone in White Color without logo */}
         <div>
           <h1 className="text-5xl sm:text-6xl font-black tracking-tight text-white">
-            G-Patrol
+            ShiftGuard
           </h1>
         </div>
 

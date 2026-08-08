@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   country: 'South Africa',
   wallpaperUrl: '',
   blurLevel: 0,
-  appName: 'Patrol & Shift Operations'
+  appName: 'ShiftGuard'
 };
 
 export function getAppSettings(): AppSettings {
