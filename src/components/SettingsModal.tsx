@@ -8,15 +8,6 @@ interface SettingsModalProps {
   onClose: () => void;
 }
 
-const CURRENCIES = [
-  { code: 'ZAR', symbol: 'R', label: 'South African Rand (ZAR - R)' },
-  { code: 'USD', symbol: '$', label: 'US Dollar (USD - $)' },
-  { code: 'EUR', symbol: '€', label: 'Euro (EUR - €)' },
-  { code: 'GBP', symbol: '£', label: 'British Pound (GBP - £)' },
-  { code: 'AUD', symbol: 'A$', label: 'Australian Dollar (AUD - A$)' },
-  { code: 'CAD', symbol: 'C$', label: 'Canadian Dollar (CAD - C$)' },
-];
-
 const COUNTRIES = [
   'South Africa',
   'United States',
@@ -29,14 +20,12 @@ const COUNTRIES = [
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [notificationsOn, setNotificationsOn] = useState<boolean>(true);
-  const [currency, setCurrency] = useState<string>('ZAR');
   const [country, setCountry] = useState<string>('South Africa');
   const [resetToast, setResetToast] = useState(false);
 
   useEffect(() => {
     setSoundOn(isSoundEnabled());
     const settings = getAppSettings();
-    setCurrency(settings.currency);
     setCountry(settings.country);
   }, [isOpen]);
 
@@ -48,14 +37,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     if (enabled) {
       playSuccessSound();
     }
-  };
-
-  const handleCurrencyChange = (newCurrency: string) => {
-    const found = CURRENCIES.find(c => c.code === newCurrency);
-    const symbol = found ? found.symbol : '$';
-    setCurrency(newCurrency);
-    saveAppSettings({ currency: newCurrency, currencySymbol: symbol });
-    playClickSound();
   };
 
   const handleCountryChange = (newCountry: string) => {
@@ -84,7 +65,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between bg-neutral-900 text-white">
           <div className="flex items-center gap-2">
             <Settings className="w-5 h-5 text-amber-400" />
-            <h3 className="text-base font-bold">App Settings & Currency</h3>
+            <h3 className="text-base font-bold">App Settings</h3>
           </div>
           <button
             onClick={() => {
@@ -105,26 +86,11 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         )}
 
         <div className="p-5 space-y-4 text-xs">
-          {/* Currency & Country Settings */}
+          {/* Country Settings */}
           <div className="bg-neutral-50 p-4 rounded-2xl border border-neutral-200/80 space-y-3">
             <div className="flex items-center gap-2 text-neutral-900 font-bold">
               <Globe className="w-4 h-4 text-amber-600" />
-              <span>Currency & Intelligence Region</span>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-[11px] font-bold text-neutral-700">App Currency</label>
-              <select
-                value={currency}
-                onChange={(e) => handleCurrencyChange(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-xl text-xs font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
-              >
-                {CURRENCIES.map(c => (
-                  <option key={c.code} value={c.code}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <span>Intelligence Region</span>
             </div>
 
             <div className="space-y-2">

@@ -22,7 +22,7 @@ import {
 import { playClickSound, playSuccessSound } from '../lib/audio';
 import { setProUserStatus } from '../lib/subscription';
 import { addNotification } from '../lib/notifications';
-import { getAppSettings, saveAppSettings, CURRENCY_OPTIONS } from '../lib/settings';
+import { getAppSettings, saveAppSettings } from '../lib/settings';
 import { 
   fetchUsersFromFirestore, 
   fetchProofsFromFirestore, 
@@ -74,7 +74,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [wallpaperUrl, setWallpaperUrl] = useState<string>(() => getAppSettings().wallpaperUrl || '');
   const [blurLevel, setBlurLevel] = useState<number>(() => getAppSettings().blurLevel ?? 0);
   const [appNameInput, setAppNameInput] = useState<string>(() => getAppSettings().appName || 'Patrol & Shift Operations');
-  const [selectedCurrency, setSelectedCurrency] = useState<string>(() => getAppSettings().currency || 'ZAR');
   const [promoTitle, setPromoTitle] = useState('');
   const [promoMessage, setPromoMessage] = useState('');
 
@@ -83,12 +82,12 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
       const saved = localStorage.getItem('patrol_shift_records');
       if (saved) {
         const shifts = JSON.parse(saved);
-        if (Array.isArray(shifts) && shifts.length > 0) {
+        if (Array.isArray(shifts)) {
           return shifts.reduce((acc, s) => acc + (Number(s.salary) || 0), 0);
         }
       }
     } catch (e) {}
-    return 24850.00;
+    return 0;
   });
 
   const [registeredUsersList, setRegisteredUsersList] = useState<any[]>(() => {
@@ -111,17 +110,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
     playSuccessSound();
     setAdminToast('App Name Updated Successfully!');
     setTimeout(() => setAdminToast(null), 2500);
-  };
-
-  const handleSaveCurrency = (e: React.FormEvent) => {
-    e.preventDefault();
-    const option = CURRENCY_OPTIONS.find(c => c.code === selectedCurrency);
-    if (option) {
-      saveAppSettings({ currency: option.code, currencySymbol: option.symbol });
-      playSuccessSound();
-      setAdminToast(`Currency updated to ${option.name}! Instant update applied.`);
-      setTimeout(() => setAdminToast(null), 3000);
-    }
   };
 
   const handleSendPromo = (e: React.FormEvent) => {
@@ -814,42 +802,6 @@ export function AdminModal({ isOpen, onClose }: AdminModalProps) {
                     className="w-full py-2.5 bg-neutral-900 hover:bg-neutral-800 text-white font-bold rounded-xl text-xs transition-colors shadow-xs"
                   >
                     Save & Apply App Name
-                  </button>
-                </form>
-              </div>
-
-              {/* CURRENCY CONFIGURATION */}
-              <div className="bg-neutral-50 p-5 rounded-2xl border border-neutral-200 space-y-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 bg-emerald-100 text-emerald-800 rounded-xl">
-                    <DollarSign className="w-5 h-5 text-emerald-600" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-neutral-900 text-sm">Change App Currency</h4>
-                    <p className="text-[11px] text-neutral-500">Instantly update currency symbol & values across all app views</p>
-                  </div>
-                </div>
-
-                <form onSubmit={handleSaveCurrency} className="space-y-3">
-                  <div className="space-y-1">
-                    <label className="block text-xs font-bold text-neutral-700">Select Currency</label>
-                    <select
-                      value={selectedCurrency}
-                      onChange={(e) => setSelectedCurrency(e.target.value)}
-                      className="w-full px-3 py-2.5 bg-white border border-neutral-300 rounded-xl text-xs font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900"
-                    >
-                      {CURRENCY_OPTIONS.map((c) => (
-                        <option key={c.code} value={c.code}>
-                          {c.name} ({c.symbol})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-colors shadow-xs"
-                  >
-                    Save & Apply Currency Instantly
                   </button>
                 </form>
               </div>

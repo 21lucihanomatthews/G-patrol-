@@ -130,27 +130,6 @@ export function UpgradeModal({ isOpen, onClose, reasonText }: UpgradeModalProps)
     }, 1200);
   };
 
-  const handleInstantDemoActivate = () => {
-    playClickSound();
-    setLoading(true);
-    setTimeout(() => {
-      setProUserStatus(true);
-      setIsPro(true);
-      setLoading(false);
-      playSuccessSound();
-      addNotification({
-        title: 'PRO Plan Activated',
-        message: 'Your Pro Plan subscription (R49,99/monthly) is active with full unlimited access.',
-        type: 'success',
-      });
-      setToastMsg('🎉 Pro Access Activated! Green mark added to top corner.');
-      setTimeout(() => {
-        setToastMsg(null);
-        onClose();
-      }, 1500);
-    }, 800);
-  };
-
   const handleDowngrade = () => {
     playClickSound();
     if (confirm('Revert back to Free Plan with feature limits?')) {
@@ -369,21 +348,6 @@ export function UpgradeModal({ isOpen, onClose, reasonText }: UpgradeModalProps)
               </form>
             )}
           </div>
-
-          {/* Quick Demo Instant Activation Option */}
-          {!isPro && (
-            <div className="pt-1 text-center">
-              <button
-                type="button"
-                onClick={handleInstantDemoActivate}
-                disabled={loading}
-                className="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 underline flex items-center justify-center gap-1 mx-auto"
-              >
-                <Zap className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600" />
-                <span>Instant Demo Approval (Test Green Mark)</span>
-              </button>
-            </div>
-          )}
 
           {/* Revert option if active */}
           {isPro && (

@@ -91,10 +91,12 @@ export function Header({ onOpenUpgradeModal }: HeaderProps) {
     clearNotifications();
   };
 
+  const currentUser = localStorage.getItem('gpatrol_logged_in_user');
+
   const menuItems = [
     { id: 'intelligence', label: 'Rate & Salary Intelligence', icon: BarChart3 },
     { id: 'profile', label: 'User Profile', icon: User },
-    { id: 'admin', label: 'Admin Console', icon: UserCog },
+    ...(currentUser?.toLowerCase() === 'lucihanoelem@gmail.com' ? [{ id: 'admin', label: 'Admin Console', icon: UserCog }] : []),
     { id: 'upload', label: 'Upload documents', icon: FileUp },
     { id: 'upgrade', label: 'Upgrade Plan (R49,99)', icon: Zap },
     { id: 'settings', label: 'Settings & Sound', icon: Settings },

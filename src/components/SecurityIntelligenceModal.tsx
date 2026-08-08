@@ -79,7 +79,7 @@ export function SecurityIntelligenceModal({ isOpen, onClose, onOpenUpgradeModal 
                 </span>
               </div>
               <p className="text-[11px] text-neutral-500">
-                Viewing live updates for <span className="font-bold text-neutral-800">{settings.country}</span> ({settings.currency})
+                Viewing live updates for <span className="font-bold text-neutral-800">{settings.country}</span>
               </p>
             </div>
           </div>
@@ -129,7 +129,6 @@ export function SecurityIntelligenceModal({ isOpen, onClose, onOpenUpgradeModal 
               <Globe className="w-4 h-4 text-amber-700" />
               <span className="font-bold text-amber-900">Active Region: {settings.country}</span>
             </div>
-            <span className="text-[10px] text-amber-800 font-semibold">Currency: {settings.currency}</span>
           </div>
 
           {/* LATEST SECURITY INDUSTRY NEWS SECTION */}

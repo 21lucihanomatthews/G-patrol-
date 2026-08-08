@@ -1,26 +1,13 @@
 export interface AppSettings {
-  currency: string;
-  currencySymbol: string;
   country: string;
   wallpaperUrl?: string;
   blurLevel?: number; // 0 to 20 px
   appName?: string;
 }
 
-export const CURRENCY_OPTIONS = [
-  { code: 'ZAR', symbol: 'R', name: 'South African Rand (R)' },
-  { code: 'USD', symbol: '$', name: 'US Dollar ($)' },
-  { code: 'EUR', symbol: '€', name: 'Euro (€)' },
-  { code: 'GBP', symbol: '£', name: 'British Pound (£)' },
-  { code: 'AUD', symbol: 'A$', name: 'Australian Dollar (A$)' },
-  { code: 'CAD', symbol: 'C$', name: 'Canadian Dollar (C$)' },
-];
-
 const SETTINGS_KEY = 'app_user_settings';
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  currency: 'ZAR',
-  currencySymbol: 'R',
   country: 'South Africa',
   wallpaperUrl: '',
   blurLevel: 0,
@@ -48,8 +35,7 @@ export function saveAppSettings(settings: Partial<AppSettings>) {
 }
 
 export function formatCurrency(amount: number): string {
-  const settings = getAppSettings();
-  const symbol = settings.currencySymbol || 'R';
+  const symbol = 'R';
   return `${symbol} ${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 

@@ -9,35 +9,7 @@ interface ShiftsViewProps {
   onOpenUpgradeModal?: (reason?: string) => void;
 }
 
-const INITIAL_SHIFTS: Shift[] = [
-  {
-    id: '1',
-    day: 'Monday',
-    siteName: 'Sandton City Mall - Gate A',
-    rate: 120,
-    hours: 8,
-    salary: 960,
-    status: 'In Progress',
-  },
-  {
-    id: '2',
-    day: 'Wednesday',
-    siteName: 'Rosebank Office Park',
-    rate: 150,
-    hours: 10,
-    salary: 1500,
-    status: 'Upcoming',
-  },
-  {
-    id: '3',
-    day: 'Friday',
-    siteName: 'V&A Waterfront Perimeter',
-    rate: 135.50,
-    hours: 8,
-    salary: 1084,
-    status: 'Upcoming',
-  },
-];
+const INITIAL_SHIFTS: Shift[] = [];
 
 export function ShiftsView({ onOpenUpgradeModal }: ShiftsViewProps) {
   const [shifts, setShifts] = useState<Shift[]>(() => {
@@ -65,7 +37,22 @@ export function ShiftsView({ onOpenUpgradeModal }: ShiftsViewProps) {
     const handleStatusChange = () => {
       setIsPro(isProUser());
     };
+    
+    const handleShiftsUpdated = () => {
+      try {
+        const saved = localStorage.getItem('patrol_shift_records');
+        if (saved) {
+          setShifts(JSON.parse(saved));
+        } else {
+          setShifts([]);
+        }
+      } catch (e) {
+        setShifts([]);
+      }
+    };
+
     window.addEventListener('subscription_status_changed', handleStatusChange);
+    window.addEventListener('shifts_updated', handleShiftsUpdated);
 
     // Fetch initial shifts from Express backend API
     fetchShiftsApi().then((data) => {
@@ -76,6 +63,7 @@ export function ShiftsView({ onOpenUpgradeModal }: ShiftsViewProps) {
 
     return () => {
       window.removeEventListener('subscription_status_changed', handleStatusChange);
+      window.removeEventListener('shifts_updated', handleShiftsUpdated);
     };
   }, []);
 
